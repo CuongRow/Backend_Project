@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Premium Automotive Marketplace</title>
+    <!-- CSRF tokens for AJAX favorites toggle -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body th:data-compare-count="${session.compareIds != null ? session.compareIds.size() : 0}">
+    <main layout:fragment="content">
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-particles">
+                <div class="particle" style="top: 20%; left: 10%; animation-duration: 15s;"></div>
+                <div class="particle" style="top: 60%; left: 80%; animation-duration: 20s; width: 6px; height: 6px;"></div>
+                <div class="particle" style="top: 80%; left: 30%; animation-duration: 18s;"></div>
+                <div class="particle" style="top: 40%; left: 70%; animation-duration: 25s; width: 5px; height: 5px;"></div>
+            </div>
+            
+            <div class="container">
+                <div class="hero-content fade-in">
+                    <div class="hero-badge">
+                        <i class="fa-solid fa-sparkles"></i> The Next Generation Car Marketplace
+                    </div>
+                    <h1>Find Your Perfect <br><span class="highlight">National & Global</span> Drive</h1>
+                    <p>
+                        Discover an ultra-premium collection of handpicked vehicles. Explore expert comparisons, toggle favorites, 
+                        and let our smart recommendation engine pinpoint the perfect car for your budget and lifestyle.
+                    </p>
+                    <div class="hero-actions">
+                        <a th:href="@{/vehicles}" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-magnifying-glass"></i> Browse Inventory
+                        </a>
+                        <a th:href="@{/recommendations}" class="btn btn-outline btn-lg">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Smart Recommendation
+                        </a>
+                    </div>
+                    
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <h3 th:text="${totalVehicles}">50+</h3>
+                            <p>Available Cars</p>
+                        </div>
+                        <div class="hero-stat">
+                            <h3>12</h3>
+                            <p>Premium Brands</p>
+                        </div>
+                        <div class="hero-stat">
+                            <h3>100%</h3>
+                            <p>Verified Quality</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Brand Showcase Section -->
+        <section class="section" style="background: rgba(17, 21, 57, 0.3); border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border);">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="section-tag">Elite Partners</span>
+                    <h2>Explore Top Brands</h2>
+                    <p>Select a premium brand to instantly view their outstanding national and international models.</p>
+                </div>
+                
+                <div class="brand-grid fade-in">
+                    <a th:each="brandName : ${brands}" th:href="@{/vehicles(brand=${brandName})}" class="brand-item">
+                        <div class="brand-icon" th:text="${#strings.substring(brandName,0,1)}">T</div>
+                        <div class="brand-name" th:text="${brandName}">Toyota</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Vehicles Section -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header fade-in">
+                    <span class="section-tag">Latest Arrivals</span>
+                    <h2>Featured Premium Vehicles</h2>
+                    <p>Handpicked engineering marvels ready for your command.</p>
+                </div>
+
+                <!-- Vehicle Grid -->
+                <div class="vehicle-grid fade-in">
+                    <div th:each="vehicle : ${featuredVehicles}" class="vehicle-card">
+                        <!-- Image & Badges -->
+                        <div class="vehicle-card-image">
+                            <!-- Favorite Heart Overlay -->
+                            <button class="vehicle-card-favorite" 
+                                    th:data-id="${vehicle.id}"
+                                    th:classappend="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'active' : ''"
+                                    th:style="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'background: var(--danger);' : ''"
+                                    title="Add to Favorites">
+                                <i th:class="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                            </button>
+                            <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+                            <div class="vehicle-card-badge">
+                                <span class="badge badge-success" th:text="${vehicle.bodyType}">Sedan</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="vehicle-card-body">
+                            <div class="vehicle-card-brand" th:text="${vehicle.brand}">Toyota</div>
+                            <h3 class="vehicle-card-title">
+                                <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" th:text="${vehicle.model + ' (' + vehicle.year + ')'}">Camry</a>
+                            </h3>
+                            
+                            <!-- Key Specs -->
+                            <div class="vehicle-card-specs">
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gauge"></i> 
+                                    <span th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' mi'}">12,000 mi</span>
+                                </div>
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gears"></i> 
+                                    <span th:text="${vehicle.transmission}">Auto</span>
+                                </div>
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gas-pump"></i> 
+                                    <span th:text="${vehicle.fuelType}">Hybrid</span>
+                                </div>
+                            </div>
+
+                            <!-- Footer Actions -->
+                            <div class="vehicle-card-footer">
+                                <div class="vehicle-price" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">$35,000</div>
+                                <div class="vehicle-card-actions">
+                                    <button class="btn btn-outline btn-sm btn-icon" th:onclick="|addToCompare(${vehicle.id})|" title="Compare vehicle">
+                                        <i class="fa-solid fa-code-compare"></i>
+                                    </button>
+                                    <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" class="btn btn-primary btn-sm">
+                                        Details <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center" style="margin-top: var(--space-3xl);">
+                    <a th:href="@{/vehicles}" class="btn btn-outline btn-lg">
+                        <i class="fa-solid fa-car-rear"></i> View Full Collection
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Intelligent Recommendation -->
+        <section class="section" style="background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%); border-top: 1px solid var(--glass-border); overflow: hidden; position: relative;">
+            <div class="container">
+                <div class="glass-card text-center" style="max-width: 800px; margin: 0 auto; padding: var(--space-3xl) var(--space-2xl);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-md); color: var(--primary-light);">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h2 style="font-size: 2.2rem; margin-bottom: var(--space-md);">Unsure Which Car Fits Your Lifestyle?</h2>
+                    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto var(--space-xl);">
+                        Let our smart recommendation engine guide you. Provide your budget, preferred car type, and primary usage patterns 
+                        to instantly receive a customized list of verified matches.
+                    </p>
+                    <a th:href="@{/recommendations}" class="btn btn-primary btn-lg" style="box-shadow: var(--shadow-glow);">
+                        Start Recommendation Quiz <i class="fa-solid fa-chevron-right" style="margin-left: 6px;"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

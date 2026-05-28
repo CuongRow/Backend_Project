@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">Global Auto Marketplace</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Premium Design Stylesheet -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <th:block layout:fragment="styles"></th:block>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- Alert Messages (Toast Container) -->
+    <div class="toast" id="toast-notification"></div>
+    
+    <div th:if="${successMessage}" class="container" style="padding-top: 100px; margin-bottom: -80px;">
+        <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i>
+            <span th:text="${successMessage}">Success message</span>
+        </div>
+    </div>
+    <div th:if="${errorMessage}" class="container" style="padding-top: 100px; margin-bottom: -80px;">
+        <div class="alert alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${errorMessage}">Error message</span>
+        </div>
+    </div>
+
+    <!-- Main Content Frame -->
+    <main layout:fragment="content" class="page-content">
+        <!-- Content injected here -->
+    </main>
+
+    <!-- Footer Section -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Compare Floating Button -->
+    <a th:href="@{/compare}" id="compare-float-btn" class="compare-float" style="display: none;">
+        <i class="fa-solid fa-code-compare"></i> Compare
+        <span class="compare-count" id="compare-float-count">0</span>
+    </a>
+
+    <!-- Global Application Logic Javascript -->
+    <script th:src="@{/js/app.js}"></script>
+    
+    <th:block layout:fragment="script"></th:block>
+</body>
+</html>

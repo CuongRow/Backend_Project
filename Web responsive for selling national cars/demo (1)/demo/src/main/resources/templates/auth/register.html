@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Register - Global Auto Marketplace</title>
+</head>
+<body>
+    <main layout:fragment="content">
+        <div class="auth-page">
+            <div class="auth-card fade-in">
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Join us to save favorite vehicles and get custom offers.</p>
+
+                <!-- Registration Form -->
+                <form th:action="@{/auth/register}" th:object="${user}" method="post">
+                    <!-- Global Error -->
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error" style="margin-bottom: var(--space-md);">
+                        <i class="fa-solid fa-circle-exclamation"></i> Please fix the errors below.
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" class="form-control" placeholder="John Doe" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="name@example.com" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number (Optional)</label>
+                        <input type="text" id="phone" th:field="*{phone}" class="form-control" placeholder="+1 (555) 000-0000">
+                        <div class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="At least 6 characters" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control" placeholder="Re-enter password" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: var(--space-md);">
+                        <i class="fa-solid fa-user-plus" style="margin-right: 6px;"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    Already have an account? <a th:href="@{/auth/login}">Sign in here</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<footer xmlns:th="http://www.thymeleaf.org" th:fragment="footer" class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a th:href="@{/}" class="nav-logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-car-side"></i>
+                    </div>
+                    <span>GLOBAL</span>AUTO
+                </a>
+                <p>
+                    Premium automotive marketplace for buying and selling top national and international cars.
+                    Find your perfect match with our intelligent recommendations and side-by-side vehicle comparison tools.
+                </p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a th:href="@{/}">Home</a></li>
+                    <li><a th:href="@{/vehicles}">Browse Vehicles</a></li>
+                    <li><a th:href="@{/compare}">Compare Cars</a></li>
+                    <li><a th:href="@{/recommendations}">Recommendation Engine</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Support</h4>
+                <ul>
+                    <li><a th:href="@{/inquiry}">Submit Inquiry</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact Info</h4>
+                <ul style="color: var(--text-muted); font-size: 0.9rem;">
+                    <li><i class="fa-solid fa-location-dot" style="margin-right: 8px; color: var(--primary-light);"></i> 123 Auto Boulevard, Tech City</li>
+                    <li><i class="fa-solid fa-phone" style="margin-right: 8px; color: var(--primary-light);"></i> +1 (555) 123-4567</li>
+                    <li><i class="fa-solid fa-envelope" style="margin-right: 8px; color: var(--primary-light);"></i> contact@automarket.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Global Auto Marketplace. All rights reserved. Designed for excellence and premium speed.</p>
+        </div>
+    </div>
+</footer>

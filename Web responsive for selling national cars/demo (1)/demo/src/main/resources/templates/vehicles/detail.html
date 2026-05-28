@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${vehicle.brand + ' ' + vehicle.model + ' - Detail'}">Vehicle Details</title>
+    <!-- CSRF tokens for AJAX favorites toggle -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body th:data-compare-count="${session.compareIds != null ? session.compareIds.size() : 0}">
+    <main layout:fragment="content" class="container detail-page">
+        
+        <!-- Breadcrumbs / Back button -->
+        <div style="margin-bottom: var(--space-lg);" class="fade-in">
+            <a th:href="@{/vehicles}" style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500;">
+                <i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Back to Inventory
+            </a>
+        </div>
+
+        <!-- Detail Header: Image and Primary Info -->
+        <div class="detail-header fade-in">
+            <!-- Left: Large Image Card -->
+            <div class="detail-image">
+                <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+            </div>
+
+            <!-- Right: Primary Specs & Actions -->
+            <div class="detail-info">
+                <div class="detail-brand" th:text="${vehicle.brand}">Brand Name</div>
+                <h1 th:text="${vehicle.model + ' (' + vehicle.year + ')'}">Model Name</h1>
+                
+                <div class="detail-price" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">
+                    $45,000
+                </div>
+
+                <!-- Spec Grid Dashboard -->
+                <div class="detail-specs">
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-gauge"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Mileage</small>
+                            <span th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' miles'}">15,000 miles</span>
+                        </div>
+                    </div>
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-gears"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Transmission</small>
+                            <span th:text="${vehicle.transmission}">Automatic</span>
+                        </div>
+                    </div>
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-gas-pump"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Fuel Type</small>
+                            <span th:text="${vehicle.fuelType}">Hybrid</span>
+                        </div>
+                    </div>
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Horsepower</small>
+                            <span th:text="${vehicle.horsepower + ' hp'}">240 hp</span>
+                        </div>
+                    </div>
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-chair"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Seats</small>
+                            <span th:text="${vehicle.seats + ' seats'}">5 seats</span>
+                        </div>
+                    </div>
+                    <div class="detail-spec">
+                        <div class="detail-spec-icon"><i class="fa-solid fa-car"></i></div>
+                        <div class="detail-spec-info">
+                            <small>Body Type</small>
+                            <span th:text="${vehicle.bodyType}">Sedan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Triggers -->
+                <div class="detail-actions">
+                    <!-- Inquiry CTA -->
+                    <a th:href="@{/inquiry(vehicleId=${vehicle.id})}" class="btn btn-primary btn-lg" style="flex: 1; min-width: 200px;">
+                        <i class="fa-solid fa-envelope"></i> Send Inquire Message
+                    </a>
+
+                    <!-- Favorite toggle AJAX -->
+                    <button class="btn btn-favorite-toggle btn-outline btn-lg" 
+                            th:data-id="${vehicle.id}"
+                            th:classappend="${isFavorite} ? 'active' : ''"
+                            th:style="${isFavorite} ? 'border-color: var(--danger); background: rgba(252,92,125,0.1); color: var(--danger);' : ''">
+                        <i th:class="${isFavorite} ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i> 
+                        <span th:text="${isFavorite} ? 'Favorited' : 'Add Favorite'">Favorite</span>
+                    </button>
+
+                    <!-- Add to Compare -->
+                    <button class="btn btn-outline btn-lg" th:onclick="|addToCompare(${vehicle.id})|">
+                        <i class="fa-solid fa-code-compare"></i> Compare
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicle Description Card -->
+        <div class="detail-description fade-in">
+            <h3>Vehicle Overview</h3>
+            <p th:text="${vehicle.description != null && !#strings.isEmpty(vehicle.description)} ? ${vehicle.description} : 'This vehicle represents top-tier modern performance and high fuel efficiency. Designed with comfort and tech-focused integration, it provides an exquisite handling profile suited for both inner-city commutes and highway cruises.'">
+                Vehicle description text goes here.
+            </p>
+
+            <table class="data-table" style="margin-top: var(--space-xl); width: 100%; border: 1px solid var(--glass-border); border-radius: var(--radius-sm);">
+                <tr>
+                    <td style="font-weight: 600; background: rgba(255,255,255,0.02); width: 250px;">Engine Capacity</td>
+                    <td th:text="${vehicle.engineCapacity != null ? vehicle.engineCapacity + ' L' : 'N/A'}">2.5 L</td>
+                </tr>
+                <tr>
+                    <td style="font-weight: 600; background: rgba(255,255,255,0.02);">Exterior Color</td>
+                    <td th:text="${vehicle.color != null ? vehicle.color : 'N/A'}">Midnight Metallic Blue</td>
+                </tr>
+                <tr>
+                    <td style="font-weight: 600; background: rgba(255,255,255,0.02);">Listing Status</td>
+                    <td>
+                        <span th:if="${vehicle.available}" class="badge badge-success">Available</span>
+                        <span th:if="${!vehicle.available}" class="badge badge-danger">Sold</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Similar Vehicles Section -->
+        <div class="section fade-in" th:if="${!#lists.isEmpty(similarVehicles)}">
+            <div class="section-header" style="text-align: left; margin-bottom: var(--space-xl);">
+                <span class="section-tag" style="margin-left: 0;">Recommendations</span>
+                <h2>Similar Vehicles You May Like</h2>
+            </div>
+
+            <div class="vehicle-grid">
+                <div th:each="similar : ${similarVehicles}" class="vehicle-card">
+                    <div class="vehicle-card-image">
+                        <img th:src="${similar.imageUrl != null && !#strings.isEmpty(similar.imageUrl)} ? ${similar.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${similar.brand + ' ' + similar.model}">
+                        <div class="vehicle-card-badge">
+                            <span class="badge badge-primary" th:text="${similar.bodyType}">Sedan</span>
+                        </div>
+                    </div>
+                    <div class="vehicle-card-body">
+                        <div class="vehicle-card-brand" th:text="${similar.brand}">Brand</div>
+                        <h3 class="vehicle-card-title">
+                            <a th:href="@{/vehicles/{id}(id=${similar.id})}" th:text="${similar.model + ' (' + similar.year + ')'}">Model</a>
+                        </h3>
+                        <div class="vehicle-card-specs">
+                            <div class="spec-tag"><i class="fa-solid fa-gauge"></i> <span th:text="${#numbers.formatDecimal(similar.mileage, 0, 'COMMA', 0, 'POINT') + ' mi'}">10,000 mi</span></div>
+                            <div class="spec-tag"><i class="fa-solid fa-gears"></i> <span th:text="${similar.transmission}">Auto</span></div>
+                        </div>
+                        <div class="vehicle-card-footer">
+                            <div class="vehicle-price" th:text="${'$' + #numbers.formatDecimal(similar.price, 0, 'COMMA', 0, 'POINT')}">$35,000</div>
+                            <a th:href="@{/vehicles/{id}(id=${similar.id})}" class="btn btn-primary btn-sm">Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

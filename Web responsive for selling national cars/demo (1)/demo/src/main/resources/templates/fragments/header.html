@@ -1,0 +1,76 @@
+<header xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="header">
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a th:href="@{/}" class="nav-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <span>GLOBAL</span>AUTO
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li>
+                    <a th:href="@{/}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI == '/'} ? 'active' : ''">
+                        <i class="fa-solid fa-house"></i> Home
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/vehicles}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI.startsWith('/vehicles')} ? 'active' : ''">
+                        <i class="fa-solid fa-car"></i> Browse
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/compare}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI.startsWith('/compare')} ? 'active' : ''">
+                        <i class="fa-solid fa-code-compare"></i> Compare
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/recommendations}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI.startsWith('/recommendations')} ? 'active' : ''">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Recommendations
+                    </a>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                    <a th:href="@{/favorites}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI.startsWith('/favorites')} ? 'active' : ''">
+                        <i class="fa-solid fa-heart"></i> Favorites
+                    </a>
+                </li>
+                <li sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin}" th:classappend="${#httpServletRequest != null && #httpServletRequest.requestURI.startsWith('/admin')} ? 'active' : ''" class="admin-link">
+                        <i class="fa-solid fa-gauge-high"></i> Admin
+                    </a>
+                </li>
+
+                <!-- Auth Buttons -->
+                <li sec:authorize="isAnonymous()">
+                    <a th:href="@{/auth/login}" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login
+                    </a>
+                </li>
+                <li sec:authorize="isAnonymous()">
+                    <a th:href="@{/auth/register}" class="btn btn-primary btn-sm nav-btn">
+                        <i class="fa-solid fa-user-plus"></i> Register
+                    </a>
+                </li>
+
+                <li sec:authorize="isAuthenticated()" class="user-menu-item">
+                    <span class="user-greeting">
+                        <i class="fa-solid fa-circle-user"></i> <span sec:authentication="name">User</span>
+                    </span>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/auth/logout}" method="post" class="logout-form" style="display:inline;">
+                        <button type="submit" class="btn btn-outline btn-sm" style="padding: 6px 12px; font-size: 0.85rem; height: auto;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+</header>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Compare Vehicles - Global Auto Marketplace</title>
+    <!-- CSRF tokens for AJAX comparison removal -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body th:data-compare-count="${compareCount}">
+    <main layout:fragment="content" class="container" style="padding-top: 100px; padding-bottom: 80px;">
+        
+        <div class="section-header fade-in">
+            <span class="section-tag">Comparison Desk</span>
+            <h2>Vehicle Side-by-Side Comparison</h2>
+            <p>Compare premium specs, prices, and capabilities side-by-side to make the absolute best decision.</p>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(vehicles)}" class="favorites-empty fade-in" style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: var(--space-3xl) var(--space-xl);">
+            <div class="empty-icon" style="color: var(--text-muted); font-size: 4rem; margin-bottom: var(--space-md);">
+                <i class="fa-solid fa-code-compare" style="opacity: 0.3;"></i>
+            </div>
+            <h3>Comparison List is Empty</h3>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto var(--space-xl);">
+                You haven't added any vehicles to compare yet. Add up to 4 vehicles from our inventory to view their specs side-by-side.
+            </p>
+            <a th:href="@{/vehicles}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Browse Vehicles</a>
+        </div>
+
+        <!-- Comparison Table/Grid -->
+        <div th:if="${!#lists.isEmpty(vehicles)}" class="fade-in">
+            
+            <div style="display: flex; justify-content: flex-end; margin-bottom: var(--space-lg);">
+                <button class="btn btn-outline btn-sm btn-danger" onclick="clearCompare()"><i class="fa-solid fa-trash-can"></i> Clear Comparison List</button>
+            </div>
+
+            <div class="compare-grid">
+                <!-- Outer loop -->
+                <div th:each="vehicle : ${vehicles}" class="compare-card" th:id="'compare-card-' + ${vehicle.id}">
+                    <div class="compare-card-image" style="position: relative;">
+                        <!-- Remove button -->
+                        <button class="vehicle-card-favorite" 
+                                th:onclick="'removeFromCompare(' + ${vehicle.id} + ', true)'}" 
+                                style="background: rgba(0,0,0,0.6); position: absolute; top: 12px; right: 12px;"
+                                title="Remove vehicle">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+                    </div>
+
+                    <div class="compare-card-body">
+                        <h3 th:text="${vehicle.brand + ' ' + vehicle.model}" style="font-size: 1.3rem; margin-bottom: var(--space-md); text-align: center;">Toyota Camry</h3>
+
+                        <!-- Specs Rows -->
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Price</span>
+                            <span class="spec-value" style="color: var(--primary-light); font-weight: 800;" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">$35,000</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Year</span>
+                            <span class="spec-value" th:text="${vehicle.year}">2023</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Mileage</span>
+                            <span class="spec-value" th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' miles'}">12,000 miles</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Transmission</span>
+                            <span class="spec-value" th:text="${vehicle.transmission}">Auto</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Fuel Type</span>
+                            <span class="spec-value" th:text="${vehicle.fuelType}">Gasoline</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Body Type</span>
+                            <span class="spec-value" th:text="${vehicle.bodyType}">Sedan</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Engine</span>
+                            <span class="spec-value" th:text="${vehicle.engineCapacity != null ? vehicle.engineCapacity + ' L' : 'N/A'}">2.5 L</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Horsepower</span>
+                            <span class="spec-value" th:text="${vehicle.horsepower + ' hp'}">203 hp</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Seats</span>
+                            <span class="spec-value" th:text="${vehicle.seats + ' Seats'}">5 Seats</span>
+                        </div>
+                        <div class="compare-spec-row">
+                            <span class="spec-label">Color</span>
+                            <span class="spec-value" th:text="${vehicle.color != null ? vehicle.color : 'N/A'}">White</span>
+                        </div>
+                        <div class="compare-spec-row" style="border-bottom: none; margin-bottom: var(--space-lg);">
+                            <span class="spec-label">Status</span>
+                            <span class="spec-value">
+                                <span th:if="${vehicle.available}" class="badge badge-success">Available</span>
+                                <span th:if="${!vehicle.available}" class="badge badge-danger">Sold</span>
+                            </span>
+                        </div>
+
+                        <div style="display: flex; gap: 8px;">
+                            <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" class="btn btn-outline btn-sm" style="flex: 1;"><i class="fa-solid fa-circle-info"></i> Details</a>
+                            <a th:href="@{/inquiry(vehicleId=${vehicle.id})}" class="btn btn-primary btn-sm" style="flex: 1;"><i class="fa-solid fa-envelope"></i> Inquire</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

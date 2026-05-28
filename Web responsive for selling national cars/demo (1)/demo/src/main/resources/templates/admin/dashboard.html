@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Admin Dashboard - Global Auto Marketplace</title>
+</head>
+<body th:data-compare-count="0">
+    <main layout:fragment="content" class="container admin-layout">
+        
+        <!-- Admin Header -->
+        <div class="admin-header fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md);">
+                <div>
+                    <span class="badge badge-primary" style="margin-bottom: var(--space-sm);">Administrative Portal</span>
+                    <h1>Marketplace Management Dashboard</h1>
+                </div>
+                <div style="display: flex; gap: var(--space-sm);">
+                    <a th:href="@{/admin/vehicles}" class="btn btn-outline btn-sm"><i class="fa-solid fa-car"></i> Vehicles</a>
+                    <a th:href="@{/admin/users}" class="btn btn-outline btn-sm"><i class="fa-solid fa-users"></i> Users</a>
+                    <a th:href="@{/admin/inquiries}" class="btn btn-outline btn-sm"><i class="fa-solid fa-envelope"></i> Inquiries</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid fade-in">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fa-solid fa-car"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalVehicles}">10</h3>
+                    <p>Total Vehicles</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${availableVehicles}">8</h3>
+                    <p>Available Vehicles</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalUsers}">3</h3>
+                    <p>Registered Users</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pink"><i class="fa-solid fa-envelope-open-text"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${pendingInquiries}">2</h3>
+                    <p>Pending Inquiries</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Inquiries Section -->
+        <div class="data-table-wrapper fade-in">
+            <div class="data-table-header">
+                <h3>Recent Customer Inquiries</h3>
+                <a th:href="@{/admin/inquiries}" class="btn btn-outline btn-sm">View All Inquiries</a>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(recentInquiries)}" style="padding: var(--space-xl); text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-face-smile" style="font-size: 2rem; margin-bottom: var(--space-sm); opacity: 0.5;"></i>
+                <p>No recent customer inquiries recorded.</p>
+            </div>
+
+            <!-- Table -->
+            <table th:if="${!#lists.isEmpty(recentInquiries)}" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Message Preview</th>
+                        <th>Status</th>
+                        <th>Received Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="inq : ${recentInquiries}">
+                        <td style="font-weight: 600; color: var(--text-primary);">
+                            <span th:text="${inq.name}">John Doe</span><br>
+                            <small th:text="${inq.email}" style="color: var(--text-muted); font-weight: 400;">john@example.com</small>
+                        </td>
+                        <td>
+                            <a th:if="${inq.vehicle != null}" th:href="@{/vehicles/{id}(id=${inq.vehicle.id})}" th:text="${inq.vehicle.brand + ' ' + inq.vehicle.model}" target="_blank" style="font-weight: 500;">Toyota Camry</a>
+                            <span th:if="${inq.vehicle == null}" style="color: var(--text-muted); font-style: italic;">General Support</span>
+                        </td>
+                        <td>
+                            <span th:text="${#strings.length(inq.message) > 60 ? #strings.substring(inq.message, 0, 57) + '...' : inq.message}">Message preview text...</span>
+                        </td>
+                        <td>
+                            <span th:if="${#strings.toString(inq.status) == 'PENDING'}" class="badge badge-warning">Pending</span>
+                            <span th:if="${#strings.toString(inq.status) == 'CONTACTED'}" class="badge badge-info">Contacted</span>
+                            <span th:if="${#strings.toString(inq.status) == 'CLOSED'}" class="badge badge-success">Closed</span>
+                        </td>
+                        <td th:text="${#temporals.format(inq.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-28 10:00</td>
+                        <td>
+                            <a th:href="@{/admin/inquiries}" class="btn btn-outline btn-sm">Manage</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</body>
+</html>

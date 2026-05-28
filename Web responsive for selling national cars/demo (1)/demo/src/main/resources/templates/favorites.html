@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>My Favorites - Global Auto Marketplace</title>
+    <!-- CSRF tokens for AJAX favorites toggle -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body th:data-compare-count="${session.compareIds != null ? session.compareIds.size() : 0}">
+    <main layout:fragment="content" class="container" style="padding-top: 100px; padding-bottom: 80px;">
+        
+        <div class="section-header fade-in">
+            <span class="section-tag">Personal Garage</span>
+            <h2>My Favorite Vehicles</h2>
+            <p>Keep track of the vehicles you love. Click the heart icon to remove a vehicle from this garage.</p>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(favorites)}" class="favorites-empty fade-in" style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: var(--space-3xl) var(--space-xl);">
+            <div class="empty-icon" style="color: var(--text-muted); font-size: 4rem; margin-bottom: var(--space-md);">
+                <i class="fa-regular fa-heart" style="opacity: 0.3;"></i>
+            </div>
+            <h3>Your Garage is Empty</h3>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto var(--space-xl);">
+                You haven't saved any vehicles to your favorites list yet. When browsing our catalog, click the heart icon on any card to save it here.
+            </p>
+            <a th:href="@{/vehicles}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Start Browsing</a>
+        </div>
+
+        <!-- Favorites Grid -->
+        <div th:if="${!#lists.isEmpty(favorites)}" class="vehicle-grid fade-in">
+            <div th:each="vehicle : ${favorites}" class="vehicle-card">
+                <div class="vehicle-card-image">
+                    <!-- Favorite heart button configured with pre-active class -->
+                    <button class="vehicle-card-favorite active" 
+                            th:data-id="${vehicle.id}"
+                            style="background: var(--danger);"
+                            title="Remove from Favorites">
+                        <i class="fa-solid fa-heart" style="color: rgb(252, 92, 125);"></i>
+                    </button>
+                    <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+                    <div class="vehicle-card-badge">
+                        <span class="badge badge-primary" th:text="${vehicle.bodyType}">Sedan</span>
+                    </div>
+                </div>
+
+                <div class="vehicle-card-body">
+                    <div class="vehicle-card-brand" th:text="${vehicle.brand}">Brand</div>
+                    <h3 class="vehicle-card-title">
+                        <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" th:text="${vehicle.model + ' (' + vehicle.year + ')'}">Model</a>
+                    </h3>
+                    <div class="vehicle-card-specs">
+                        <div class="spec-tag"><i class="fa-solid fa-gauge"></i> <span th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' mi'}">10,000 mi</span></div>
+                        <div class="spec-tag"><i class="fa-solid fa-gears"></i> <span th:text="${vehicle.transmission}">Auto</span></div>
+                        <div class="spec-tag"><i class="fa-solid fa-gas-pump"></i> <span th:text="${vehicle.fuelType}">Hybrid</span></div>
+                    </div>
+                    <div class="vehicle-card-footer">
+                        <div class="vehicle-price" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">$35,000</div>
+                        <div class="vehicle-card-actions">
+                            <button class="btn btn-outline btn-sm btn-icon" th:onclick="|addToCompare(${vehicle.id})|" title="Compare vehicle">
+                                <i class="fa-solid fa-code-compare"></i>
+                            </button>
+                            <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" class="btn btn-primary btn-sm">Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>

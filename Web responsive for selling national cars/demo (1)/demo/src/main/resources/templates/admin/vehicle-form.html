@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${isNew ? 'Create Vehicle' : 'Edit Vehicle'} + ' - Admin'"></title>
+</head>
+<body th:data-compare-count="0">
+    <main layout:fragment="content" class="container admin-layout" style="padding-bottom: 80px;">
+        
+        <!-- Header -->
+        <div class="admin-header fade-in">
+            <a th:href="@{/admin/vehicles}" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-arrow-left"></i> Back to Vehicles</a>
+            <h1 style="margin-top: var(--space-sm);" th:text="${isNew ? 'Add New Vehicle Listing' : 'Edit Vehicle Details'}">Add New Vehicle</h1>
+        </div>
+
+        <!-- Glass card form wrapper -->
+        <div class="glass-card fade-in" style="max-width: 800px; margin: 0 auto; padding: var(--space-2xl);">
+            <form th:action="@{/admin/vehicles/save}" th:object="${vehicle}" method="post">
+                <!-- Carry hidden fields -->
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{createdAt}">
+
+                <!-- Validation notification -->
+                <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error" style="margin-bottom: var(--space-lg);">
+                    <i class="fa-solid fa-circle-exclamation"></i> Please review and correct the errors below.
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md);">
+                    <!-- Brand -->
+                    <div class="form-group">
+                        <label class="form-label" for="brand">Brand</label>
+                        <input type="text" id="brand" th:field="*{brand}" class="form-control" placeholder="e.g. Toyota, Porsche" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+                    </div>
+
+                    <!-- Model -->
+                    <div class="form-group">
+                        <label class="form-label" for="model">Model</label>
+                        <input type="text" id="model" th:field="*{model}" class="form-control" placeholder="e.g. Camry, 911 Carrera" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('model')}" th:errors="*{model}"></div>
+                    </div>
+
+                    <!-- Year -->
+                    <div class="form-group">
+                        <label class="form-label" for="year">Year</label>
+                        <input type="number" id="year" th:field="*{year}" class="form-control" placeholder="e.g. 2024" required min="1990" max="2026">
+                        <div class="form-error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="form-group">
+                        <label class="form-label" for="price">Price ($)</label>
+                        <input type="number" id="price" th:field="*{price}" class="form-control" placeholder="e.g. 35000" required min="100">
+                        <div class="form-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                    </div>
+
+                    <!-- Mileage -->
+                    <div class="form-group">
+                        <label class="form-label" for="mileage">Mileage (mi)</label>
+                        <input type="number" id="mileage" th:field="*{mileage}" class="form-control" placeholder="e.g. 15000" required min="0">
+                        <div class="form-error" th:if="${#fields.hasErrors('mileage')}" th:errors="*{mileage}"></div>
+                    </div>
+
+                    <!-- Horsepower -->
+                    <div class="form-group">
+                        <label class="form-label" for="horsepower">Horsepower (hp)</label>
+                        <input type="number" id="horsepower" th:field="*{horsepower}" class="form-control" placeholder="e.g. 240" required min="1">
+                        <div class="form-error" th:if="${#fields.hasErrors('horsepower')}" th:errors="*{horsepower}"></div>
+                    </div>
+
+                    <!-- Body Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="bodyType">Body Type</label>
+                        <select id="bodyType" th:field="*{bodyType}" class="form-control" required>
+                            <option th:each="bt : ${bodyTypes}" th:value="${bt}" th:text="${bt}"></option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('bodyType')}" th:errors="*{bodyType}"></div>
+                    </div>
+
+                    <!-- Fuel Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="fuelType">Fuel Type</label>
+                        <select id="fuelType" th:field="*{fuelType}" class="form-control" required>
+                            <option th:each="ft : ${fuelTypes}" th:value="${ft}" th:text="${ft}"></option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('fuelType')}" th:errors="*{fuelType}"></div>
+                    </div>
+
+                    <!-- Transmission -->
+                    <div class="form-group">
+                        <label class="form-label" for="transmission">Transmission</label>
+                        <select id="transmission" th:field="*{transmission}" class="form-control" required>
+                            <option th:each="t : ${transmissions}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('transmission')}" th:errors="*{transmission}"></div>
+                    </div>
+
+                    <!-- Seats -->
+                    <div class="form-group">
+                        <label class="form-label" for="seats">Seats</label>
+                        <input type="number" id="seats" th:field="*{seats}" class="form-control" placeholder="e.g. 5" required min="1" max="10">
+                        <div class="form-error" th:if="${#fields.hasErrors('seats')}" th:errors="*{seats}"></div>
+                    </div>
+
+                    <!-- Engine Capacity -->
+                    <div class="form-group">
+                        <label class="form-label" for="engineCapacity">Engine Capacity (L)</label>
+                        <input type="number" step="0.1" id="engineCapacity" th:field="*{engineCapacity}" class="form-control" placeholder="e.g. 2.5">
+                        <div class="form-error" th:if="${#fields.hasErrors('engineCapacity')}" th:errors="*{engineCapacity}"></div>
+                    </div>
+
+                    <!-- Color -->
+                    <div class="form-group">
+                        <label class="form-label" for="color">Color</label>
+                        <input type="text" id="color" th:field="*{color}" class="form-control" placeholder="e.g. Black, Metallic Silver">
+                        <div class="form-error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></div>
+                    </div>
+                </div>
+
+                <!-- Image URL -->
+                <div class="form-group" style="margin-top: var(--space-md);">
+                    <label class="form-label" for="imageUrl">Image URL</label>
+                    <input type="url" id="imageUrl" th:field="*{imageUrl}" class="form-control" placeholder="https://images.unsplash.com/... (Must be a direct link)">
+                    <div class="form-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
+                </div>
+
+                <!-- Availability (Only editable when modifying a listing) -->
+                <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin: var(--space-lg) 0;">
+                    <input type="checkbox" id="available" th:field="*{available}" style="width: 18px; height: 18px; accent-color: var(--primary);">
+                    <label for="available" style="font-weight: 600; color: var(--text-primary); cursor: pointer; user-select: none;">Mark Listing as Available for Sale</label>
+                    <div class="form-error" th:if="${#fields.hasErrors('available')}" th:errors="*{available}"></div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label" for="description">Detailed Description</label>
+                    <textarea id="description" th:field="*{description}" class="form-control" placeholder="Provide a premium vehicle showcase description. Highlight key option packages, recent servicing, warranty terms, and handling profiles."></textarea>
+                    <div class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                </div>
+
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    <a th:href="@{/admin/vehicles}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+                    <button type="submit" class="btn btn-primary" style="flex: 2; padding: 14px;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="margin-right: 6px;"></i> Save Vehicle Listing
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</body>
+</html>

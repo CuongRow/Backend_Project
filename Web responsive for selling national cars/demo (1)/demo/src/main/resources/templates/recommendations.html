@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Smart Car Recommendations - Global Auto Marketplace</title>
+</head>
+<body th:data-compare-count="${session.compareIds != null ? session.compareIds.size() : 0}">
+    <main layout:fragment="content" class="container" style="padding-top: 100px; padding-bottom: 80px;">
+        
+        <div class="section-header fade-in">
+            <span class="section-tag">AI Recommendation Quiz</span>
+            <h2>Find Your Perfect Automotive Match</h2>
+            <p>Answer a few questions about your budget, usage preferences, and stylistic choices to instantly see our top handpicked recommendations.</p>
+        </div>
+
+        <!-- 1. Results Section (renders if hasResults is true) -->
+        <div th:if="${hasResults}" class="fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl); border-bottom: 1px solid var(--glass-border); padding-bottom: var(--space-md);">
+                <h3>Top Matches for your Budget (<span th:text="${'$' + #numbers.formatDecimal(budget, 0, 'COMMA', 0, 'POINT')}">$50,000</span>)</h3>
+                <a th:href="@{/recommendations}" class="btn btn-outline btn-sm"><i class="fa-solid fa-rotate-left"></i> Retake Quiz</a>
+            </div>
+
+            <!-- Empty Results -->
+            <div th:if="${#lists.isEmpty(recommendations)}" class="favorites-empty" style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: var(--space-3xl) var(--space-xl);">
+                <div class="empty-icon" style="color: var(--text-muted); font-size: 4rem; margin-bottom: var(--space-md);">
+                    <i class="fa-solid fa-face-frown" style="opacity: 0.3;"></i>
+                </div>
+                <h3>No Matches Found</h3>
+                <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto var(--space-xl);">
+                    We couldn't find any vehicles in our current inventory that match all of your specific filters and budget. 
+                    Try adjusting your budget cap or relaxing fuel type criteria.
+                </p>
+                <a th:href="@{/recommendations}" class="btn btn-primary"><i class="fa-solid fa-sliders"></i> Adjust Preferences</a>
+            </div>
+
+            <!-- Recommendations Grid -->
+            <div th:if="${!#lists.isEmpty(recommendations)}" class="vehicle-grid">
+                <div th:each="vehicle : ${recommendations}" class="vehicle-card">
+                    <div class="vehicle-card-image">
+                        <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+                        <div class="vehicle-card-badge">
+                            <!-- Match Indicator Tag -->
+                            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Recommended Match</span>
+                        </div>
+                    </div>
+
+                    <div class="vehicle-card-body">
+                        <div class="vehicle-card-brand" th:text="${vehicle.brand}">Brand</div>
+                        <h3 class="vehicle-card-title">
+                            <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" th:text="${vehicle.model + ' (' + vehicle.year + ')'}">Model</a>
+                        </h3>
+                        <div class="vehicle-card-specs">
+                            <div class="spec-tag"><i class="fa-solid fa-gauge"></i> <span th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' mi'}">10,000 mi</span></div>
+                            <div class="spec-tag"><i class="fa-solid fa-gears"></i> <span th:text="${vehicle.transmission}">Auto</span></div>
+                            <div class="spec-tag"><i class="fa-solid fa-gas-pump"></i> <span th:text="${vehicle.fuelType}">Hybrid</span></div>
+                        </div>
+                        <div class="vehicle-card-footer">
+                            <div class="vehicle-price" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">$35,000</div>
+                            <div class="vehicle-card-actions">
+                                <button class="btn btn-outline btn-sm btn-icon" th:onclick="|addToCompare(${vehicle.id})|">
+                                    <i class="fa-solid fa-code-compare"></i>
+                                </button>
+                                <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" class="btn btn-primary btn-sm">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Quiz Form Section (renders if hasResults is null or false) -->
+        <div th:if="${hasResults == null || !hasResults}" class="fade-in">
+            <form th:action="@{/recommendations}" method="post" class="recommend-form">
+                
+                <!-- Budget Cap slider -->
+                <div class="form-group" style="margin-bottom: var(--space-2xl);">
+                    <label class="form-label" style="font-size: 1.1rem; margin-bottom: var(--space-md);">
+                        1. What is your maximum budget? 
+                        <span id="budget-val" style="color: var(--primary-light); font-weight: 800; font-size: 1.3rem; margin-left: 8px;">$50,000</span>
+                    </label>
+                    <input type="range" id="budget-range" name="budget" min="10000" max="150000" step="5000" value="50000"
+                           data-value-target="budget-val" data-format="currency">
+                </div>
+
+                <!-- Primary Usage Cards -->
+                <div class="form-group" style="margin-bottom: var(--space-2xl);">
+                    <label class="form-label" style="font-size: 1.1rem; margin-bottom: var(--space-md);">2. What is your primary vehicle usage?</label>
+                    <div class="usage-options">
+                        <label class="usage-option" onclick="document.querySelectorAll('.usage-option').forEach(el=>el.classList.remove('selected')); this.classList.add('selected');">
+                            <input type="radio" name="usage" value="commute" checked style="display: none;">
+                            <div class="usage-icon"><i class="fa-solid fa-car-side" style="color: var(--primary-light);"></i></div>
+                            <div class="usage-label">Daily Commute</div>
+                        </label>
+                        <label class="usage-option" onclick="document.querySelectorAll('.usage-option').forEach(el=>el.classList.remove('selected')); this.classList.add('selected');">
+                            <input type="radio" name="usage" value="family" style="display: none;">
+                            <div class="usage-icon"><i class="fa-solid fa-people-group" style="color: var(--success);"></i></div>
+                            <div class="usage-label">Family Trips</div>
+                        </label>
+                        <label class="usage-option" onclick="document.querySelectorAll('.usage-option').forEach(el=>el.classList.remove('selected')); this.classList.add('selected');">
+                            <input type="radio" name="usage" value="offroad" style="display: none;">
+                            <div class="usage-icon"><i class="fa-solid fa-mountain-sun" style="color: var(--warning);"></i></div>
+                            <div class="usage-label">Off-road Adventure</div>
+                        </label>
+                        <label class="usage-option" onclick="document.querySelectorAll('.usage-option').forEach(el=>el.classList.remove('selected')); this.classList.add('selected');">
+                            <input type="radio" name="usage" value="sport" style="display: none;">
+                            <div class="usage-icon"><i class="fa-solid fa-gauge-high" style="color: var(--danger);"></i></div>
+                            <div class="usage-label">Sport / Speed</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Optional styling dropdowns -->
+                <div style="border-top: 1px solid var(--glass-border); padding-top: var(--space-xl); margin-top: var(--space-xl);">
+                    <h4 style="margin-bottom: var(--space-md); font-family: 'Outfit', sans-serif; font-size: 1.1rem; color: var(--text-primary);"><i class="fa-solid fa-sliders" style="margin-right: 6px; color: var(--primary-light);"></i> Optional Style Filters</h4>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-md);">
+                        <div class="form-group">
+                            <label class="form-label" for="brand">Preferred Brand</label>
+                            <select id="brand" name="brand" class="form-control">
+                                <option value="">Any Brand</option>
+                                <option th:each="b : ${brands}" th:value="${b}" th:text="${b}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="bodyType">Body Type</label>
+                            <select id="bodyType" name="bodyType" class="form-control">
+                                <option value="">Any Body Type</option>
+                                <option th:each="bt : ${bodyTypes}" th:value="${bt}" th:text="${bt}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="fuelType">Fuel Type</label>
+                            <select id="fuelType" name="fuelType" class="form-control">
+                                <option value="">Any Fuel Type</option>
+                                <option th:each="ft : ${fuelTypes}" th:value="${ft}" th:text="${ft}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: var(--space-xl); padding: 16px; box-shadow: var(--shadow-glow);">
+                    Analyze Matches <i class="fa-solid fa-circle-nodes" style="margin-left: 6px;"></i>
+                </button>
+            </form>
+        </div>
+
+    </main>
+</body>
+</html>

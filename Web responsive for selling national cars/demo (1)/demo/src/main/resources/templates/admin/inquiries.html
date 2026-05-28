@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Manage Inquiries - Global Auto Marketplace</title>
+</head>
+<body th:data-compare-count="0">
+    <main layout:fragment="content" class="container admin-layout">
+        
+        <!-- Header -->
+        <div class="admin-header fade-in">
+            <a th:href="@{/admin}" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <h1 style="margin-top: var(--space-sm);">Manage Customer Inquiries</h1>
+        </div>
+
+        <!-- Inquiries Table Panel -->
+        <div class="data-table-wrapper fade-in">
+            <div class="data-table-header">
+                <h3>Customer Inquiries Inbox</h3>
+            </div>
+
+            <!-- Empty Inbox -->
+            <div th:if="${#lists.isEmpty(inquiries)}" style="padding: var(--space-3xl); text-align: center; color: var(--text-muted);">
+                <i class="fa-regular fa-envelope" style="font-size: 3.5rem; margin-bottom: var(--space-md); opacity: 0.3;"></i>
+                <h4>Your Inbox is Clean</h4>
+                <p>No customer inquiry requests have been received yet.</p>
+            </div>
+
+            <!-- Table -->
+            <table th:if="${!#lists.isEmpty(inquiries)}" class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 200px;">Customer Details</th>
+                        <th style="width: 220px;">Target Vehicle</th>
+                        <th>Inquiry Message</th>
+                        <th style="width: 150px;">Received Date</th>
+                        <th style="width: 180px;">Status / Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="inq : ${inquiries}">
+                        <td style="font-weight: 600; color: var(--text-primary);">
+                            <span th:text="${inq.name}">Customer Name</span><br>
+                            <small th:text="${inq.email}" style="color: var(--text-muted); font-weight: 400;"></small><br>
+                            <small th:text="${inq.phone != null && !#strings.isEmpty(inq.phone) ? inq.phone : 'No Phone'}" style="color: var(--text-muted); font-weight: 400;"></small>
+                        </td>
+                        <td>
+                            <div th:if="${inq.vehicle != null}">
+                                <a th:href="@{/vehicles/{id}(id=${inq.vehicle.id})}" th:text="${inq.vehicle.brand + ' ' + inq.vehicle.model}" target="_blank" style="font-weight: 600;">Toyota Camry</a>
+                                <br><small style="color: var(--primary-light);" th:text="${'$' + #numbers.formatDecimal(inq.vehicle.price, 0, 'COMMA', 0, 'POINT')}"></small>
+                            </div>
+                            <div th:if="${inq.vehicle == null}">
+                                <span class="badge badge-info"><i class="fa-solid fa-headset"></i> General Concierge</span>
+                            </div>
+                        </td>
+                        <td>
+                            <p th:text="${inq.message}" style="white-space: pre-wrap; font-size: 0.88rem; max-width: 450px; line-height: 1.5; color: var(--text-secondary);"></p>
+                        </td>
+                        <td th:text="${#temporals.format(inq.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-28 10:00</td>
+                        <td>
+                            <!-- Form that auto-submits status edits on dropdown selection -->
+                            <form th:action="@{/admin/inquiries/{id}/status(id=${inq.id})}" method="post">
+                                <div style="display: flex; flex-direction: column; gap: 6px;">
+                                    <select name="status" onchange="this.form.submit();" class="form-control" style="width: 140px; font-size: 0.85rem; padding: 6px 12px; height: auto;">
+                                        <option th:each="st : ${statuses}" 
+                                                th:value="${st}" 
+                                                th:text="${st}" 
+                                                th:selected="${inq.status == st}"></option>
+                                    </select>
+                                    
+                                    <!-- Status Badges for visual styling -->
+                                    <div style="margin-left: 2px;">
+                                        <span th:if="${#strings.toString(inq.status) == 'PENDING'}" class="badge badge-warning" style="font-size: 0.65rem;">Pending</span>
+                                        <span th:if="${#strings.toString(inq.status) == 'CONTACTED'}" class="badge badge-info" style="font-size: 0.65rem;">Contacted</span>
+                                        <span th:if="${#strings.toString(inq.status) == 'CLOSED'}" class="badge badge-success" style="font-size: 0.65rem;">Closed</span>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</body>
+</html>

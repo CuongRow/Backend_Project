@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Manage Users - Global Auto Marketplace</title>
+</head>
+<body th:data-compare-count="0">
+    <main layout:fragment="content" class="container admin-layout">
+        
+        <!-- Header -->
+        <div class="admin-header fade-in">
+            <a th:href="@{/admin}" style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <h1 style="margin-top: var(--space-sm);">Manage Registered Users</h1>
+        </div>
+
+        <!-- Users Table -->
+        <div class="data-table-wrapper fade-in">
+            <div class="data-table-header">
+                <h3>Registered User Database</h3>
+            </div>
+
+            <!-- Table -->
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Security Role</th>
+                        <th>Joined Date</th>
+                        <th style="width: 120px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}">1</td>
+                        <td style="font-weight: 600; color: var(--text-primary);" th:text="${user.fullName}">John Doe</td>
+                        <td th:text="${user.email}">john@example.com</td>
+                        <td th:text="${user.phone != null && !#strings.isEmpty(user.phone) ? user.phone : 'N/A'}">+1 (555) 000-0000</td>
+                        <td>
+                            <span th:if="${#strings.toString(user.role) == 'ADMIN'}" class="badge badge-primary">Admin</span>
+                            <span th:if="${#strings.toString(user.role) == 'USER'}" class="badge badge-success">User</span>
+                        </td>
+                        <td th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-28 10:00</td>
+                        <td>
+                            <form th:action="@{/admin/users/delete/{id}(id=${user.id})}" method="post" 
+                                  onsubmit="return confirm('Are you sure you want to permanently delete this user account? All their favorited cars history will be cleared. This action cannot be undone.');">
+                                <button type="submit" class="btn btn-outline btn-sm btn-danger" style="padding: 6px 10px;"
+                                        th:disabled="${#authentication.name == user.email}">
+                                    <i class="fa-solid fa-user-minus"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</body>
+</html>

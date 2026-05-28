@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Browse Vehicles - Global Auto Marketplace</title>
+    <!-- CSRF tokens for AJAX favorites toggle -->
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body th:data-compare-count="${session.compareIds != null ? session.compareIds.size() : 0}">
+    <main layout:fragment="content" class="container">
+        
+        <div class="browse-layout">
+            
+            <!-- Filter Sidebar (Drawer on mobile, Sticky sidebar on desktop) -->
+            <aside class="filter-sidebar">
+                <div class="filter-header">
+                    <h3>Filter Inventory</h3>
+                    <a th:href="@{/vehicles}" style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-rotate-left"></i> Reset All</a>
+                </div>
+
+                <form th:action="@{/vehicles}" method="get" id="filter-form">
+                    <!-- Carry sort parameters -->
+                    <input type="hidden" name="sortBy" th:value="${searchDto.sortBy}">
+                    <input type="hidden" name="sortDir" th:value="${searchDto.sortDir}">
+                    
+                    <!-- Keyword Search -->
+                    <div class="filter-section">
+                        <h4>Keyword</h4>
+                        <div style="position: relative;">
+                            <input type="text" name="keyword" th:value="${searchDto.keyword}" class="form-control" placeholder="Search model, color..." style="padding-right: 36px;">
+                            <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 14px; color: var(--text-muted); font-size: 0.9rem;"></i>
+                        </div>
+                    </div>
+
+                    <!-- Brand Select -->
+                    <div class="filter-section">
+                        <h4>Brand</h4>
+                        <select name="brand" class="form-control">
+                            <option value="">All Brands</option>
+                            <option th:each="b : ${brands}" th:value="${b}" th:text="${b}" th:selected="${searchDto.brand == b}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Body Type -->
+                    <div class="filter-section">
+                        <h4>Body Type</h4>
+                        <select name="bodyType" class="form-control">
+                            <option value="">All Types</option>
+                            <option th:each="bt : ${bodyTypes}" th:value="${bt}" th:text="${bt}" th:selected="${searchDto.bodyType == bt}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Fuel Type -->
+                    <div class="filter-section">
+                        <h4>Fuel Type</h4>
+                        <select name="fuelType" class="form-control">
+                            <option value="">All Fuels</option>
+                            <option th:each="ft : ${fuelTypes}" th:value="${ft}" th:text="${ft}" th:selected="${searchDto.fuelType == ft}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Price Slider -->
+                    <div class="filter-section">
+                        <h4>Max Price: <span id="price-slider-val" style="color: var(--primary-light); font-weight: 700;">$150,000</span></h4>
+                        <input type="range" name="maxPrice" 
+                               th:value="${searchDto.maxPrice != null ? searchDto.maxPrice : 150000}" 
+                               min="5000" max="150000" step="2500" 
+                               data-value-target="price-slider-val" data-format="currency">
+                    </div>
+
+                    <!-- Years Range -->
+                    <div class="filter-section">
+                        <h4>Year Range</h4>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="number" name="minYear" th:value="${searchDto.minYear}" class="form-control" placeholder="Min" min="2000" max="2026">
+                            <input type="number" name="maxYear" th:value="${searchDto.maxYear}" class="form-control" placeholder="Max" min="2000" max="2026">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-md);">
+                        <i class="fa-solid fa-filter"></i> Apply Filters
+                    </button>
+                </form>
+            </aside>
+
+            <!-- Main Browse Section -->
+            <section style="padding-top: 20px;">
+                
+                <!-- Browse Controls Header -->
+                <div class="browse-header fade-in">
+                    <div>
+                        <button id="filter-toggle-btn" class="filter-toggle-mobile">
+                            <i class="fa-solid fa-sliders"></i> Filters
+                        </button>
+                        <h2 style="font-family: 'Outfit', sans-serif;">
+                            Available Inventory 
+                            <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted); font-family: 'Inter', sans-serif; margin-left: 8px;"
+                                  th:text="'(' + ${page.totalElements} + ' cars found)'">
+                                (30 cars found)
+                            </span>
+                        </h2>
+                    </div>
+
+                    <div class="browse-controls">
+                        <!-- Sort select -->
+                        <select class="sort-select" onchange="const form = document.getElementById('filter-form'); 
+                                                              const val = this.value.split(':');
+                                                              form.querySelector('input[name=sortBy]').value = val[0];
+                                                              form.querySelector('input[name=sortDir]').value = val[1];
+                                                              form.submit();">
+                            <option value="createdAt:desc" th:selected="${searchDto.sortBy == 'createdAt' && searchDto.sortDir == 'desc'}">Newest Listed</option>
+                            <option value="price:asc" th:selected="${searchDto.sortBy == 'price' && searchDto.sortDir == 'asc'}">Price: Low to High</option>
+                            <option value="price:desc" th:selected="${searchDto.sortBy == 'price' && searchDto.sortDir == 'desc'}">Price: High to Low</option>
+                            <option value="year:desc" th:selected="${searchDto.sortBy == 'year' && searchDto.sortDir == 'desc'}">Year: Newest</option>
+                            <option value="mileage:asc" th:selected="${searchDto.sortBy == 'mileage' && searchDto.sortDir == 'asc'}">Lowest Mileage</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(vehicles)}" class="empty-state fade-in" style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: var(--space-3xl) var(--space-xl);">
+                    <div class="empty-state-icon" style="color: var(--text-muted); font-size: 4rem; margin-bottom: var(--space-md);">
+                        <i class="fa-solid fa-car-burst"></i>
+                    </div>
+                    <h3>No Vehicles Found</h3>
+                    <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto var(--space-xl);">
+                        We couldn't find any vehicles matching your active filters. Try relaxing your budget, brand, or body type constraints.
+                    </p>
+                    <a th:href="@{/vehicles}" class="btn btn-primary"><i class="fa-solid fa-rotate-left"></i> Reset All Filters</a>
+                </div>
+
+                <!-- Grid of Vehicle Cards -->
+                <div th:if="${!#lists.isEmpty(vehicles)}" class="vehicle-grid fade-in">
+                    <div th:each="vehicle : ${vehicles}" class="vehicle-card">
+                        <div class="vehicle-card-image">
+                            <!-- Favorite AJAX -->
+                            <button class="vehicle-card-favorite" 
+                                    th:data-id="${vehicle.id}"
+                                    th:classappend="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'active' : ''"
+                                    th:style="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'background: var(--danger);' : ''"
+                                    title="Add to Favorites">
+                                <i th:class="${favoriteIds != null && favoriteIds.contains(vehicle.id)} ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                            </button>
+                            <img th:src="${vehicle.imageUrl != null && !#strings.isEmpty(vehicle.imageUrl)} ? ${vehicle.imageUrl} : 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80'" th:alt="${vehicle.brand + ' ' + vehicle.model}">
+                            <div class="vehicle-card-badge">
+                                <span class="badge badge-primary" th:text="${vehicle.bodyType}">Sedan</span>
+                            </div>
+                        </div>
+
+                        <div class="vehicle-card-body">
+                            <div class="vehicle-card-brand" th:text="${vehicle.brand}">Brand</div>
+                            <h3 class="vehicle-card-title">
+                                <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" th:text="${vehicle.model + ' (' + vehicle.year + ')'}">Model</a>
+                            </h3>
+                            
+                            <!-- Specs -->
+                            <div class="vehicle-card-specs">
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gauge"></i> 
+                                    <span th:text="${#numbers.formatDecimal(vehicle.mileage, 0, 'COMMA', 0, 'POINT') + ' mi'}">12,000 mi</span>
+                                </div>
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gears"></i> 
+                                    <span th:text="${vehicle.transmission}">Auto</span>
+                                </div>
+                                <div class="spec-tag">
+                                    <i class="fa-solid fa-gas-pump"></i> 
+                                    <span th:text="${vehicle.fuelType}">Gasoline</span>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card-footer">
+                                <div class="vehicle-price" th:text="${'$' + #numbers.formatDecimal(vehicle.price, 0, 'COMMA', 0, 'POINT')}">$35,000</div>
+                                <div class="vehicle-card-actions">
+                                    <button class="btn btn-outline btn-sm btn-icon" th:onclick="|addToCompare(${vehicle.id})|" title="Compare vehicle">
+                                        <i class="fa-solid fa-code-compare"></i>
+                                    </button>
+                                    <a th:href="@{/vehicles/{id}(id=${vehicle.id})}" class="btn btn-primary btn-sm">
+                                        Details <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Pagination -->
+                <div th:if="${page.totalPages > 1}" class="pagination fade-in">
+                    <!-- Prev -->
+                    <a th:if="${page.hasPrevious()}" 
+                       th:href="@{/vehicles(keyword=${searchDto.keyword}, brand=${searchDto.brand}, fuelType=${searchDto.fuelType}, bodyType=${searchDto.bodyType}, minPrice=${searchDto.minPrice}, maxPrice=${searchDto.maxPrice}, minYear=${searchDto.minYear}, maxYear=${searchDto.maxYear}, sortBy=${searchDto.sortBy}, sortDir=${searchDto.sortDir}, page=${page.number - 1})}">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </a>
+                    
+                    <!-- Page Numbers -->
+                    <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+                        <span th:if="${page.number == i}" class="active" th:text="${i + 1}">1</span>
+                        <a th:if="${page.number != i}" 
+                           th:href="@{/vehicles(keyword=${searchDto.keyword}, brand=${searchDto.brand}, fuelType=${searchDto.fuelType}, bodyType=${searchDto.bodyType}, minPrice=${searchDto.minPrice}, maxPrice=${searchDto.maxPrice}, minYear=${searchDto.minYear}, maxYear=${searchDto.maxYear}, sortBy=${searchDto.sortBy}, sortDir=${searchDto.sortDir}, page=${i})}"
+                           th:text="${i + 1}">1</a>
+                    </th:block>
+
+                    <!-- Next -->
+                    <a th:if="${page.hasNext()}" 
+                       th:href="@{/vehicles(keyword=${searchDto.keyword}, brand=${searchDto.brand}, fuelType=${searchDto.fuelType}, bodyType=${searchDto.bodyType}, minPrice=${searchDto.minPrice}, maxPrice=${searchDto.maxPrice}, minYear=${searchDto.minYear}, maxYear=${searchDto.maxYear}, sortBy=${searchDto.sortBy}, sortDir=${searchDto.sortDir}, page=${page.number + 1})}">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+</body>
+</html>
